@@ -148,20 +148,129 @@ adb shell input keyevent 224 && adb shell input swipe 300 1000 300 500
 ```
 
 # App Management
+###  List & Info
 
+Action | Command
+-- | --
+List all installed apps | `adb shell pm list packages`
+List system apps only | `adb shell pm list packages -s`
+List user-installed apps | `adb shell pm list packages -3`
+Get full path of an app | `adb shell pm path com.package.name`
+Get app’s UID | `adb shell dumpsys package com.package.name`
+Show app version | `adb shell dumpsys package com.package.name`
 
+### Launch & Force Stop
 
+Action | Command
+-- | --
+Launch app (via intent) | `adb shell monkey -p com.package.name -c android.intent.category.LAUNCHER 1`
+Force-stop app | `adb shell am force-stop com.package.name`
+Open app info/settings | `adb shell am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:com.package.name`
+###  Install / Uninstall / Clear
 
+Action | Command
+-- | --
+Install APK | `adb install myapp.apk`
+Install and reinstall (overwrite) | `adb install -r myapp.apk`
+Install to SD card | `adb install -s myapp.apk`
+Uninstall app | `adb uninstall com.package.name`
+Uninstall app but keep data | `adb uninstall -k com.package.name`
+Clear app data (reset app) | `adb shell pm clear com.package.name`
+
+### Example Workflow (Script)
+
+```bash
+adb shell pm clear com.example.app
+adb install myapp.apk
+adb shell monkey -p com.example.app -c android.intent.category.LAUNCHER 1
+```
 
 # File Transfer & Shell
+### File Transfer Between PC and Android
 
+Action | Command
+-- | --
+🔽 Pull file from Android to PC | adb pull /sdcard/file.txt
+🔽 Pull file to specific PC location | adb pull /sdcard/file.txt ./downloads/
+🔼 Push file from PC to Android | adb push file.txt /sdcard/
+🔼 Push folder recursively | adb push myfolder/ /sdcard/myfolder/
+❌ Delete a file | adb shell rm /sdcard/file.txt
+📄 List files in a directory | adb shell ls /sdcard/
+📦 Create a new folder | adb shell mkdir /sdcard/myfolder
+### Useful Shell Commands
 
+Task | Command
+-- | --
+Check battery status | adb shell dumpsys battery
+Check memory usage | adb shell cat /proc/meminfo
+Check CPU info | adb shell cat /proc/cpuinfo
+Reboot device | adb reboot
+Reboot to bootloader | adb reboot bootloader
+Reboot to recovery | adb reboot recovery
+Remount system as read-write (needs root) | adb remount
+Show device uptime | adb shell uptime
+List connected users | adb shell who
 
 # System Control & Settings
 
+### Device Power & Reboot
+Action | Command
+-- | --
+Reboot device | adb reboot
+Reboot to bootloader (fastboot mode) | adb reboot bootloader
+Reboot to recovery mode | adb reboot recovery
+Power off device | adb shell reboot -p
 
+###  Volume & Sound Control
+Action | Command
+-- | --
+Set media volume (0–15) | adb shell media volume --set 7  or: adb shell media volume --stream 3 --set 7
+Increase volume by 1 step | adb shell media volume --stream 3 --adjust raise
+Decrease volume by 1 step | adb shell media volume --stream 3 --adjust lower
+Mute volume | adb shell media volume --stream 3 --set 0
+Toggle mute | adb shell media volume --stream 3 --toggle-mute
+
+### 📶 Network & Connectivity
+
+Action | Command
+-- | --
+Toggle Wi-Fi ON | adb shell svc wifi enable
+Toggle Wi-Fi OFF | adb shell svc wifi disable
+Toggle Mobile Data ON | adb shell svc data enable
+Toggle Mobile Data OFF | adb shell svc data disable
+Check current network status | adb shell dumpsys connectivity
+Toggle airplane mode ON | adb shell settings put global airplane_mode_on 1 && adb shell am broadcast -a android.intent.action.AIRPLANE_MODE
+Toggle airplane mode OFF | adb shell settings put global airplane_mode_on 0 && adb shell am broadcast -a android.intent.action.AIRPLANE_MODE
+### 🖥️ Display & Screen Settings
+Action | Command
+-- | --
+Set screen timeout (in ms) | adb shell settings put system screen_off_timeout 60000
+Enable auto-rotate | adb shell settings put system accelerometer_rotation 1
+Disable auto-rotate | adb shell settings put system accelerometer_rotation 0
+Set screen brightness (0–255) | adb shell settings put system screen_brightness 150
+Turn screen off (sleep) | adb shell input keyevent 223
+Turn screen on (wake) | adb shell input keyevent 224
+
+### 🔑Security & Lock Screen
+
+Action | Command
+-- | --
+Lock screen | adb shell input keyevent 26
+Unlock screen (wake + swipe) | adb shell input keyevent 224 && adb shell input swipe 300 1000 300 500
+Disable lock screen security (PIN/Pattern) | adb shell locksettings clear (root required)
+
+### 🧪 Example: Toggle Airplane Mode ON & OFF
+```python
+adb shell settings put global airplane_mode_on 1
+adb shell am broadcast -a android.intent.action.AIRPLANE_MODE
+sleep 2
+adb shell settings put global airplane_mode_on 0
+adb shell am broadcast -a android.intent.action.AIRPLANE_MODE
+
+```
 
 #  Battery, Network, Info
+
 
 
 #  Logs & Debugging
