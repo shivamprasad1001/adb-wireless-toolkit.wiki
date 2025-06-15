@@ -104,15 +104,9 @@ Here are some **example ADB commands you can run wirelessly** once your phone is
 
 # 🔥 Wireless ADB Command Examples
 
----
 Absolutely! Here’s a handy list of **useful ADB commands you can use daily** to interact with your Android phone from Linux—without installing any extra apps on your phone.
 
 ---
-
-# 🔥 Handy ADB Commands for Everyday Use
-
----
-
 ### 1. **Check connected devices**
 
 ```bash
